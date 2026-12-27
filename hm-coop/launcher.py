@@ -22,7 +22,13 @@ import sys
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+# When frozen into HMCoopLauncher.exe (PyInstaller), __file__ points to a temp
+# extraction dir — use the exe's own folder so the user can drop the exe next to
+# the hm-coop project (where build/ and cfg/ live).
+if getattr(sys, "frozen", False):
+    ROOT = os.path.dirname(sys.executable)
+else:
+    ROOT = os.path.dirname(os.path.abspath(__file__))
 BUILD_DLL = os.path.join(ROOT, "build", "version.dll")
 OFFSETS = os.path.join(ROOT, "cfg", "offsets_30828.json")
 
@@ -157,8 +163,10 @@ class App(tk.Tk):
             return
         if not os.path.isfile(BUILD_DLL):
             messagebox.showerror("Co-op",
-                "build/version.dll not found.\n\nRun build.bat first (x64 Native Tools Command Prompt), "
-                "or CMake. See README.md in hm-coop.")
+                "build/version.dll not found next to the launcher.\n\n"
+                "Place HMCoopLauncher.exe inside the hm-coop folder (the one that contains\n"
+                "build\\, cfg\\ and launcher.py), then click Install again.\n\n"
+                "If you have not built the proxy yet: run build.bat on this PC first.")
             return
         try:
             port = int(self.port.get())
