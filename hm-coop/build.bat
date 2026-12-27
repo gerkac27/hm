@@ -19,10 +19,10 @@ if not exist build mkdir build
 
 cl /LD /EHsc /O2 /std:c++17 ^
    /I src /I src\ue /I src\net /I src\coop ^
-   src\version_proxy.cpp ^
+   src\version_proxy.cpp src\version_stubs.cpp ^
    src\ue\reflection.cpp src\ue\hooks.cpp ^
    src\net\udp_socket.cpp ^
    src\coop\session.cpp src\coop\actors.cpp src\coop\world_sync.cpp ^
-   /link ws2_32.lib /DEF:src\version.def /OUT:build\version.dll
+   /link ws2_32.lib /OUT:build\version.dll
 
 if exist build\version.dll (echo. & echo OK: build\version.dll) else (echo. & echo BUILD FAILED)

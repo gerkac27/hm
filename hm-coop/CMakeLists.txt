@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_library(version SHARED
     src/version_proxy.cpp
+    src/version_stubs.cpp
     src/ue/reflection.cpp
     src/ue/hooks.cpp
     src/net/udp_socket.cpp
@@ -21,5 +22,4 @@ set_target_properties(version PROPERTIES
     OUTPUT_NAME version
     PREFIX ""
     SUFFIX .dll
-    LINK_FLAGS "/DEF:${CMAKE_SOURCE_DIR}/src/version.def"
 )

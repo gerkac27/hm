@@ -99,8 +99,8 @@ it bundles `build/version.dll` (built by CI) and `cfg/offsets_30828.json`.
 hm-coop/
   build.bat  CMakeLists.txt  launcher.py  README.md
   cfg/offsets_30828.json      # ALL build-specific offsets live here (named block)
-  src/version_proxy.cpp       # version.dll forwarder + DllMain
-  src/version.def             # export forwarding to version_orig.dll
+  src/version_proxy.cpp       # DllMain + hook install (stock if offsets missing)
+  src/version_stubs.cpp       # 8 proxy exports, lazy GetProcAddress to version_orig.dll
   src/net/protocol.h          # wire packets (pack(1), LE, "HN" magic)
   src/net/udp_socket.{h,cpp}  # UDP, seq/ack, broadcast hello
   src/ue/ue_types.h           # minimal UE4 4.20 stubs (replace with SDK/dump headers)
