@@ -16,7 +16,7 @@ add_library(version SHARED
 )
 
 target_include_directories(version PRIVATE src src/ue src/net src/coop)
-target_link_libraries(version ws2_32)
+target_link_libraries(version ws2_32 kernel32)
 
 set_target_properties(version PROPERTIES
     OUTPUT_NAME version

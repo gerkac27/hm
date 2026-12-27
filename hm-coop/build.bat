@@ -23,6 +23,6 @@ cl /LD /EHsc /O2 /std:c++17 ^
    src\ue\reflection.cpp src\ue\hooks.cpp ^
    src\net\udp_socket.cpp ^
    src\coop\session.cpp src\coop\actors.cpp src\coop\world_sync.cpp ^
-   /link ws2_32.lib /OUT:build\version.dll
+   /link ws2_32.lib kernel32.lib /OUT:build\version.dll
 
 if exist build\version.dll (echo. & echo OK: build\version.dll) else (echo. & echo BUILD FAILED)
