@@ -28,7 +28,9 @@ Everything that depends on the build layout is marked `// FILL:` and lives in on
 
 ## Build
 
-**Windows, MSVC (x64 Native Tools Command Prompt):**
+**From the release exe (recommended):** download HMCoopLauncher.exe — it is self-contained and already carries the proxy. No MSVC needed on this PC.
+
+**Or build manually, MSVC (x64 Native Tools Command Prompt):**
 ```
 build.bat          :: produces build/version.dll
 ```
@@ -37,6 +39,19 @@ or CMake:
 cmake -B build -G "Visual Studio 17 2022" -A x64 && cmake --build build --config Release
 ```
 Copy `build/version.dll` next to `HelloNeighbor-Win64-Shipping.exe` (the launcher does this for you).
+
+## From the release exe (one-click)
+
+Download `HMCoopLauncher.exe` from the release page
+(https://github.com/gerkac27/hm/releases/tag/launcher-latest). The exe is self-contained:
+it bundles `build/version.dll` (built by CI) and `cfg/offsets_30828.json`.
+
+1. Run it anywhere; no repo checkout required.
+2. Pick `HelloNeighbor-Win64-Shipping.exe`; click **Install co-op + set config**.
+3. If for any reason the bundled proxy is missing, the launcher downloads it automatically
+   from the release (needs internet) — or grab `version.dll` from the same page manually.
+4. SHA256 line: `(offsets not pinned yet)` just means `exe_sha256` in `offsets_30828.json`
+   is still the `FILL` placeholder — it is NOT proof of a wrong build.
 
 ## Run
 

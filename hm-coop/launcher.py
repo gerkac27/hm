@@ -22,15 +22,29 @@ import sys
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
-# When frozen into HMCoopLauncher.exe (PyInstaller), __file__ points to a temp
-# extraction dir — use the exe's own folder so the user can drop the exe next to
-# the hm-coop project (where build/ and cfg/ live).
-if getattr(sys, "frozen", False):
-    ROOT = os.path.dirname(sys.executable)
-else:
-    ROOT = os.path.dirname(os.path.abspath(__file__))
-BUILD_DLL = os.path.join(ROOT, "build", "version.dll")
-OFFSETS = os.path.join(ROOT, "cfg", "offsets_30828.json")
+# When frozen into HMCoopLauncher.exe (PyInstaller), bundled data files live in
+# sys._MEIPASS, and __file__ points into a temp dir. Prefer the bundled resource
+# (self-contained exe), fall back to a file next to the exe (repo layout), and if
+# neither exists try downloading the proxy from the release.
+def resource_path(rel):
+    base = getattr(sys, "_MEIPASS", None)
+    if base:
+        p = os.path.join(base, rel)
+        if os.path.isfile(p):
+            return p
+    if getattr(sys, "frozen", False):
+        p = os.path.join(os.path.dirname(sys.executable), rel)
+    else:
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), rel)
+    return p
+
+
+ROOT = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else os.path.dirname(os.path.abspath(__file__))
+BUILD_DLL = resource_path(os.path.join("build", "version.dll"))
+OFFSETS = resource_path(os.path.join("cfg", "offsets_30828.json"))
+
+# Fallback if build/version.dll is missing everywhere (e.g. user kept only the exe).
+RELEASE_DLL_URL = "https://github.com/gerkac27/hm/releases/download/launcher-latest/version.dll"
 
 DEFAULT_PORT = 37000
 EXE_NAME = "HelloNeighbor-Win64-Shipping.exe"  # GOG 30828
@@ -63,10 +77,34 @@ def sha256_of(path, limit=None):
 def expected_sha():
     try:
         with open(OFFSETS, "r", encoding="utf-8") as f:
-            return json.load(f).get("exe_sha256", "")
+            return (json.load(f).get("exe_sha256", "") or "").strip()
     except Exception:
         return ""
 
+
+def is_pinned_sha(s):
+    """True only for a real 64-hex sha256 that is not the FILL placeholder."""
+    if not s or len(s) != 64:
+        return False
+    if s.upper().startswith("FILL"):
+        return False
+    return all(c in "0123456789abcdefABCDEF" for c in s)
+
+
+def _download_dll(dest_dir):
+    """Download the proxy DLL from the release. Returns local path or None."""
+    import urllib.request
+    os.makedirs(dest_dir, exist_ok=True)
+    dest = os.path.join(dest_dir, "version.dll")
+    try:
+        req = urllib.request.Request(RELEASE_DLL_URL, headers={"User-Agent": "HMCoopLauncher"})
+        with urllib.request.urlopen(req, timeout=60) as r, open(dest, "wb") as f:
+            shutil.copyfileobj(r, f)
+        if os.path.getsize(dest) > 10 * 1024:
+            return dest
+    except Exception:
+        pass
+    return None
 
 class App(tk.Tk):
     def __init__(self):
@@ -148,8 +186,8 @@ class App(tk.Tk):
             self.sha_lbl.configure(text="")
             return
         want = sha256_of(self.exe_path.get().strip())
-        if exp.startswith("FILL"):
-            self.sha_lbl.configure(text="exe SHA256: " + want[:16] + "…  (offsets not pinned yet — see README)", foreground="#b45309")
+        if not is_pinned_sha(exp):
+            self.sha_lbl.configure(text="exe SHA256: " + want[:16] + "…  (offsets not pinned yet — this may well be 30828; see README)", foreground="#b45309")
         elif want.lower() == exp.lower():
             self.sha_lbl.configure(text="exe SHA256 OK (30828)", foreground="#15803d")
         else:
@@ -162,11 +200,18 @@ class App(tk.Tk):
             messagebox.showerror("Co-op", "Pick the HelloNeighbor-Win64-Shipping.exe first.")
             return
         if not os.path.isfile(BUILD_DLL):
+            # last resort: fetch the proxy from the release
+            self.status.set("Downloading version.dll from release…")
+            self.update_idletasks()
+            dl = _download_dll(os.path.join(ROOT or ".", "downloads"))
+            if dl:
+                globals()["BUILD_DLL"] = dl
+                self.logline("Downloaded proxy -> " + dl)
+        if not os.path.isfile(BUILD_DLL):
             messagebox.showerror("Co-op",
-                "build/version.dll not found next to the launcher.\n\n"
-                "Place HMCoopLauncher.exe inside the hm-coop folder (the one that contains\n"
-                "build\\, cfg\\ and launcher.py), then click Install again.\n\n"
-                "If you have not built the proxy yet: run build.bat on this PC first.")
+                "build/version.dll is missing and could not be downloaded.\n\n"
+                "Download HMCoopLauncher.exe again from the release (it is self-contained):\n"
+                + RELEASE_DLL_URL.replace("/version.dll", "/HMCoopLauncher.exe"))
             return
         try:
             port = int(self.port.get())

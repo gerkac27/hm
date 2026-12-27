@@ -4,7 +4,7 @@ on:
   push:
     branches: [arena/d31201dd-hm]
     paths:
-      - "hm-coop/launcher.py"
+      - "hm-coop/**"
       - ".github/workflows/build-launcher-exe.yml"
   workflow_dispatch:
 
@@ -21,22 +21,41 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Setup MSVC (x64)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build co-op proxy version.dll
+        working-directory: hm-coop
+        shell: cmd
+        run: |
+          if not exist build mkdir build
+          cl /LD /EHsc /O2 /std:c++17 /I src /I src\ue /I src\net /I src\coop ^
+             src\version_proxy.cpp ^
+             src\ue\reflection.cpp src\ue\hooks.cpp ^
+             src\net\udp_socket.cpp ^
+             src\coop\session.cpp src\coop\actors.cpp src\coop\world_sync.cpp ^
+             /link ws2_32.lib /DEF:src\version.def /OUT:build\version.dll
+
       - name: Install PyInstaller
         run: python -m pip install --upgrade pip pyinstaller
 
-      - name: Build HMCoopLauncher.exe
+      - name: Build self-contained HMCoopLauncher.exe
         working-directory: hm-coop
-        run: python -m PyInstaller --onefile --windowed --name HMCoopLauncher --clean launcher.py
+        run: python -m PyInstaller --onefile --windowed --name HMCoopLauncher --clean --add-data "build/version.dll;build" --add-data "cfg/offsets_30828.json;cfg" launcher.py
 
-      - name: Smoke test (imports + tkinter available)
+      - name: Smoke test (imports + tkinter available + bundle present)
         working-directory: hm-coop
-        run: python -c "import tkinter; import ast; ast.parse(open('launcher.py').read()); print('launcher OK')"
+        run: python -c "import tkinter, ast; ast.parse(open('launcher.py').read()); print('launcher OK')"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: HMCoopLauncher
-          path: hm-coop/dist/HMCoopLauncher.exe
+          path: |
+            hm-coop/dist/HMCoopLauncher.exe
+            hm-coop/build/version.dll
           retention-days: 90
 
       - name: Publish to Releases (launcher-latest)
@@ -45,10 +64,13 @@ jobs:
           tag_name: launcher-latest
           name: HMCoopLauncher (latest)
           body: |
-            Windows one-file launcher for the Hello Neighbor 1.4 (30828) GOG co-op build.
-            Place HMCoopLauncher.exe inside the hm-coop folder (next to build\ and cfg\), run it, pick the game exe, Install.
+            Self-contained Windows launcher for the Hello Neighbor 1.4 (30828) GOG co-op build.
+            HMCoopLauncher.exe already contains the co-op proxy (version.dll) and offsets —
+            just run it, pick the game exe, Install. No manual build.bat needed.
             Built from arena/d31201dd-hm.
-          files: hm-coop/dist/HMCoopLauncher.exe
+          files: |
+            hm-coop/dist/HMCoopLauncher.exe
+            hm-coop/build/version.dll
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -4,6 +4,7 @@
 #include "net/protocol.h"     // Pkt* / PktType / PktValid
 #include <windows.h>
 #include <process.h>
+#include <cstring>
 
 namespace Coop {
 
