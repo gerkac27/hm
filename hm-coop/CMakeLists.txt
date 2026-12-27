@@ -11,6 +11,7 @@ add_library(version SHARED
     src/ue/hooks.cpp
     src/net/udp_socket.cpp
     src/coop/session.cpp
+    src/coop/module_dir.cpp
     src/coop/actors.cpp
     src/coop/world_sync.cpp
 )

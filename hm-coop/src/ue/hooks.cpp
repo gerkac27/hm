@@ -1,6 +1,8 @@
 #include "hooks.h"
 #include "coop/session.h"   // CoopInit / OnWorldTick
 #include "coop/config.h"
+#include "coop/module_dir.h"
+#include <string>
 #include <winsock2.h>
 #include <windows.h>
 #include <cstdio>
@@ -20,7 +22,8 @@ namespace Hooks {
     }
 
     static void LoadOffsets() {
-        FILE* f = fopen("cfg/offsets_30828.json", "rb"); if (!f) return;
+        std::string p = Coop::SelfPath("cfg/offsets_30828.json");
+        FILE* f = fopen(p.c_str(), "rb"); if (!f) return;
         char buf[4096]; size_t n = fread(buf, 1, sizeof buf - 1, f); buf[n] = 0; fclose(f);
         long v;
         if (json_int(buf, "UWorld_Tick_slot", v))      kWorldTickSlot = (int)v;

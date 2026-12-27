@@ -1,11 +1,13 @@
 #include "session.h"
 #include "coop/world_sync.h"  // WorldSyncTick / ApplyRemote / Item/Door/Act handlers
 #include "coop/actors.h"      // GetLocalPawn / GetOrSpawnProxy / GetNeighbor
+#include "coop/module_dir.h"  // SelfPath
 #include "net/protocol.h"     // Pkt* / PktType / PktValid
 #include <winsock2.h>
 #include <windows.h>
 #include <process.h>
 #include <cstring>
+#include <string>
 
 namespace Coop {
 
@@ -21,7 +23,8 @@ namespace Coop {
     uint32 AllocNetId() { return g_nextNetId++; }
 
     void CoopInit() {
-        LoadConfig("coop_config.json", g_cfg);  // launcher writes it next to the exe
+        std::string cfg = Coop::SelfPath("coop_config.json");  // launcher writes it next to the exe
+        LoadConfig(cfg.c_str(), g_cfg);
         g_isHost = g_cfg.host;
 
         if (g_isHost) {
