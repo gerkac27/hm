@@ -1,0 +1,32 @@
+{
+  "exe_sha256": "FILL_SHA256_OF_HelloNeighbor-Win64-Shipping.exe_30828",
+  "engine": "UE4 4.20.3",
+  "game": "Hello Neighbor 1.4 (30828) GOG DRM-Free",
+  "signatures": {
+    "UWorld_Tick": "FILL",
+    "UGameInstance_Init": "FILL",
+    "GUObjectArray": "FILL",
+    "GEngine": "FILL",
+    "UWorld_SpawnActor": "FILL"
+  },
+  "vtables": {
+    "UWorld_Tick_slot": -1,
+    "UGameInstance_Init_slot": -1
+  },
+  "classes": {
+    "GameInstance": "/Script/Engine.GameInstance",
+    "PlayerPawn": "FILL_BP_PlayerCharacter_C",
+    "NeighborAI": "FILL_BP_NeighborAI_C",
+    "ProxyClass": "/Script/Engine.SkeletalMeshActor"
+  },
+  "properties": {
+    "pawn_location": "RelativeLocation",
+    "pawn_rotation": "RelativeRotation",
+    "pawn_velocity": "Velocity",
+    "anim_speed": "Speed",
+    "door_open": "bIsOpen",
+    "switch_on": "bEnabled",
+    "held_item": "HeldItem"
+  },
+  "notes": "All FILL: values come from a UE4SS/UEDumper dump of build 30828. Replace before building."
+}
