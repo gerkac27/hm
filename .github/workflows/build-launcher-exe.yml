@@ -29,14 +29,7 @@ jobs:
       - name: Build co-op proxy version.dll
         working-directory: hm-coop
         shell: cmd
-        run: |
-          if not exist build mkdir build
-          cl /LD /EHsc /O2 /std:c++17 /I src /I src\ue /I src\net /I src\coop ^
-             src\version_proxy.cpp ^
-             src\ue\reflection.cpp src\ue\hooks.cpp ^
-             src\net\udp_socket.cpp ^
-             src\coop\session.cpp src\coop\actors.cpp src\coop\world_sync.cpp ^
-             /link ws2_32.lib /DEF:src\version.def /OUT:build\version.dll
+        run: if not exist build mkdir build && cl /LD /EHsc /O2 /std:c++17 /I src /I src\ue /I src\net /I src\coop src\version_proxy.cpp src\ue\reflection.cpp src\ue\hooks.cpp src\net\udp_socket.cpp src\coop\session.cpp src\coop\actors.cpp src\coop\world_sync.cpp /link ws2_32.lib /DEF:src\version.def /OUT:build\version.dll
 
       - name: Install PyInstaller
         run: python -m pip install --upgrade pip pyinstaller

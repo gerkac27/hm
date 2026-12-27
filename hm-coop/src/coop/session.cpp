@@ -2,6 +2,7 @@
 #include "coop/world_sync.h"  // WorldSyncTick / ApplyRemote / Item/Door/Act handlers
 #include "coop/actors.h"      // GetLocalPawn / GetOrSpawnProxy / GetNeighbor
 #include "net/protocol.h"     // Pkt* / PktType / PktValid
+#include <winsock2.h>
 #include <windows.h>
 #include <process.h>
 #include <cstring>

@@ -1,6 +1,7 @@
 #include "hooks.h"
 #include "coop/session.h"   // CoopInit / OnWorldTick
 #include "coop/config.h"
+#include <winsock2.h>
 #include <windows.h>
 #include <cstdio>
 #include <cstring>

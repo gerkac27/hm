@@ -15,7 +15,6 @@ typedef int32_t  int32;
 typedef uint32_t uint32;
 typedef uint16_t uint16;
 typedef uint8_t  uint8;
-typedef wchar_t  TCHAR;
 
 struct FName {
     int32 ComparisonIndex;
@@ -27,9 +26,9 @@ struct FName {
 };
 
 struct FString {
-    TCHAR* Data;
-    int32  ArrayNum;
-    int32  ArrayMax;
+    wchar_t* Data;
+    int32    ArrayNum;
+    int32    ArrayMax;
     bool Equals(const char* s) const {
         if (!Data || !s) return false;
         int n = (int)strlen(s);
